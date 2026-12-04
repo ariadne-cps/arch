@@ -22,6 +22,8 @@
  */
 
 #include "arch.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
+#include "evolution/hybrid_graphics.hpp"
 
 using namespace Ariadne;
 
@@ -43,7 +45,7 @@ void LOVO25()
     StringVariable lotkavolterra("lotkavolterra");
     StringConstant outside("outside");
     StringConstant inside("inside");
-    HybridAutomaton automaton(lotkavolterra.name());
+    ContinuousTimeHybridAutomaton automaton(lotkavolterra.name());
 
     DiscreteEvent enter("enter");
     DiscreteEvent exit("exit");
@@ -51,15 +53,15 @@ void LOVO25()
     Real cx = gamma/delta;
     Real cy = alpha/beta;
 
-    automaton.new_mode(lotkavolterra|outside,{dot(x)=alpha*x-beta*x*y, dot(y)= delta*x*y-gamma*y});
-    automaton.new_mode(lotkavolterra|inside,{dot(x)=alpha*x-beta*x*y, dot(y)= delta*x*y-gamma*y});
+    automaton.new_mode(lotkavolterra|outside,List<DottedRealAssignment>{dot(x)=alpha*x-beta*x*y, dot(y)= delta*x*y-gamma*y});
+    automaton.new_mode(lotkavolterra|inside,List<DottedRealAssignment>{dot(x)=alpha*x-beta*x*y, dot(y)= delta*x*y-gamma*y});
     automaton.new_transition(lotkavolterra|outside,enter,lotkavolterra|inside,{next(x)=x,next(y)=y},sqr(x-cx)+sqr(y-cy)<=sqr(radius),EventKind::IMPACT);
     automaton.new_transition(lotkavolterra|inside,exit,lotkavolterra|outside,{next(x)=x,next(y)=y},sqr(x-cx)+sqr(y-cy)>=sqr(radius),EventKind::IMPACT);
 
     StepMaximumError max_err=1e-7;
     GradedTaylorSeriesIntegrator integrator(max_err);
 
-    GeneralHybridEvolver evolver(automaton);
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(automaton);
     evolver.set_integrator(integrator);
     evolver.configuration().set_maximum_enclosure_radius(1.0);
     evolver.configuration().set_maximum_step_size(0.2);
@@ -67,7 +69,7 @@ void LOVO25()
 
     RealPoint ic({1.3_dec,1.0_dec});
     Real e(0.012_dec);
-    HybridSet initial_set(lotkavolterra|outside,{ic[0]-e<=x<=ic[0]+e,y==ic[1]});
+    HybridBoundedConstraintSet initial_set(lotkavolterra|outside,{ic[0]-e<=x<=ic[0]+e,y==ic[1]});
     HybridTime evolution_time(3.64_dec,5);
 
     Stopwatch<Milliseconds> sw;
@@ -116,13 +118,13 @@ void LOVO25()
     }
     instance.write();
 
-    HybridAutomaton circle;
+    ContinuousTimeHybridAutomaton circle;
     DiscreteLocation rotate;
     RealVariable t("t");
-    circle.new_mode(rotate,{let(x)=cx+radius*cos(t),let(y)=cy-radius*sin(t)},{dot(t)=1});
-    HybridSimulator simulator(circle);
+    circle.new_mode(rotate,List<RealAssignment>{let(x)=cx+radius*cos(t),let(y)=cy-radius*sin(t)},List<DottedRealAssignment>{dot(t)=1});
+    HybridContinuousTimeEvolver<ApproximateTag> simulator(circle);
     simulator.configuration().set_step_size(0.1);
-    HybridRealPoint circle_initial(rotate,{t=0});
+    HybridRealPoint circle_initial(rotate,RealSpace({t}),RealPoint({Real(0)}));
     HybridTime circle_time(2*pi,1);
     LOGGING_RUN_MUTED(auto circle_orbit = simulator.orbit(circle_initial,circle_time))
 

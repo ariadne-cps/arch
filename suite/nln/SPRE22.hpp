@@ -25,6 +25,9 @@
 #include "ariadne.hpp"
 #include "utility/stopwatch.hpp"
 #include "arch.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
+#include "evolution/hybrid_constraint_set.hpp"
+#include "evolution/hybrid_graphics.hpp"
 
 namespace Ariadne {
 
@@ -64,7 +67,7 @@ decltype(auto) make_space_rendezvous_problem() {
     DiscreteEvent can_timeout("can_timeout");
     DiscreteEvent must_timeout("must_timeout");
 
-    HybridAutomaton space_rendezvous("space_rendezvous");
+    ContinuousTimeHybridAutomaton space_rendezvous("space_rendezvous");
 
     HybridBoundedConstraintSet initial_set(spacecraft|approaching,{t==0,-925<=x<=-875,-425<=y<=-375,0<=vx<=5,0<=vy<=5});
 
@@ -80,15 +83,15 @@ decltype(auto) make_space_rendezvous_problem() {
     auto vx_dyn = sqr(n)*x+2*n*vy+mu/sqr(r)-mu/pow(r,3)*(r+x)+ux/mc;
     auto vy_dyn = sqr(n)*y-2*n*vx-mu/pow(rc,3)*y+uy/mc;
 
-    space_rendezvous.new_mode(spacecraft|approaching, {let(rc)=rc_dyn,
+    space_rendezvous.new_mode(spacecraft|approaching, List<RealAssignment>{let(rc)=rc_dyn,
                                                        let(ux)=K1[0][0]*x+K1[0][1]*y+K1[0][2]*vx+K1[0][3]*vy,
                                                        let(uy)=K1[1][0]*x+K1[1][1]*y+K1[1][2]*vx+K1[1][3]*vy},
-                                                      {dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
-    space_rendezvous.new_mode(spacecraft|rendezvous, {let(rc)=rc_dyn,
+                                                      List<DottedRealAssignment>{dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
+    space_rendezvous.new_mode(spacecraft|rendezvous, List<RealAssignment>{let(rc)=rc_dyn,
                                                       let(ux)=K2[0][0]*x+K2[0][1]*y+K2[0][2]*vx+K2[0][3]*vy,
                                                       let(uy)=K2[1][0]*x+K2[1][1]*y+K2[1][2]*vx+K2[1][3]*vy},
-                                                     {dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
-    space_rendezvous.new_mode(spacecraft|aborting, {let(rc)=rc_dyn, let(ux)=0, let(uy)=0}, {dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
+                                                     List<DottedRealAssignment>{dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
+    space_rendezvous.new_mode(spacecraft|aborting, List<RealAssignment>{let(rc)=rc_dyn, let(ux)=0, let(uy)=0}, List<DottedRealAssignment>{dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
 
     space_rendezvous.new_transition(spacecraft|approaching,attempt,spacecraft|rendezvous, next({t,x,y,vx,vy})={t,x,y,vx,vy}, x>=-100, EventKind::URGENT);
     space_rendezvous.new_transition(spacecraft|approaching,can_timeout,spacecraft|aborting, next({t,x,y,vx,vy})={t,x,y,vx,vy}, t>=120, EventKind::PERMISSIVE);
@@ -159,7 +162,7 @@ void SPRE22()
     //TaylorSeriesIntegrator integrator(max_err,Order(3u));
     GradedTaylorSeriesIntegrator integrator(max_err);
 
-    GeneralHybridEvolver evolver(system);
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(system);
     evolver.set_integrator(integrator);
     evolver.configuration().set_maximum_enclosure_radius(12.0);
     evolver.configuration().set_maximum_step_size(1.0);

@@ -50,14 +50,14 @@ void ROBE25() {
 
         LOGGING_PRINTLN("Instance 1:");
 
-        VectorField dynamics({dot(x) = -alpha*x + beta*y*z, dot(y) = alpha*x - beta*y*z - gamma*sqr(y), dot(z) = gamma*sqr(y)},{let(s)=x+y+z});
+        OrdinaryDifferentialAlgebraicEquation dynamics({dot(x) = -alpha*x + beta*y*z, dot(y) = alpha*x - beta*y*z - gamma*sqr(y), dot(z) = gamma*sqr(y)},{let(s)=x+y+z});
 
         RealVariablesBox initial_set({x==1,y==0,z==0});
 
         Stopwatch<Milliseconds> sw;
 
         LOGGING_PRINTLN_AT(1,"Computing orbit... ");
-        VectorFieldEvolver evolver(dynamics, integrator);
+        ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(1.0);
         evolver.configuration().set_maximum_step_size(maximum_step_size);
         evolver.configuration().set_maximum_spacial_error(maximum_spacial_error);
@@ -84,14 +84,14 @@ void ROBE25() {
 
         LOGGING_PRINTLN("Instance 2:");
 
-        VectorField dynamics({dot(x) = -alpha*x + beta*y*z, dot(y) = alpha*x - beta*y*z - gamma*sqr(y), dot(z) = gamma*sqr(y)},{let(s)=x+y+z});
+        OrdinaryDifferentialAlgebraicEquation dynamics({dot(x) = -alpha*x + beta*y*z, dot(y) = alpha*x - beta*y*z - gamma*sqr(y), dot(z) = gamma*sqr(y)},{let(s)=x+y+z});
 
         RealVariablesBox initial_set({x==1,y==0,z==0});
 
         Stopwatch<Milliseconds> sw;
 
         LOGGING_PRINTLN_AT(1,"Computing orbit... ");
-        VectorFieldEvolver evolver(dynamics, integrator);
+        ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(1.0);
         evolver.configuration().set_maximum_step_size(maximum_step_size);
         evolver.configuration().set_maximum_spacial_error(maximum_spacial_error);
@@ -118,14 +118,14 @@ void ROBE25() {
 
         LOGGING_PRINTLN("Instance 3:");
         
-        VectorField dynamics({dot(x) = -alpha*x + beta*y*z, dot(y) = alpha*x - beta*y*z - gamma*sqr(y), dot(z) = gamma*sqr(y)},{let(s)=x+y+z});
+        OrdinaryDifferentialAlgebraicEquation dynamics({dot(x) = -alpha*x + beta*y*z, dot(y) = alpha*x - beta*y*z - gamma*sqr(y), dot(z) = gamma*sqr(y)},{let(s)=x+y+z});
 
         RealVariablesBox initial_set({x==1,y==0,z==0});
 
         Stopwatch<Milliseconds> sw;
 
         LOGGING_PRINTLN_AT(1,"Computing orbit... ");
-        VectorFieldEvolver evolver(dynamics, integrator);
+        ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(1.0);
         evolver.configuration().set_maximum_step_size(maximum_step_size);
         evolver.configuration().set_maximum_spacial_error(maximum_spacial_error);
