@@ -39,7 +39,7 @@ template<class IS, class SYS, class SS> Problem<IS,SYS,SS> make_problem(IS initi
 decltype(auto) make_space_rendezvous_problem() {
 
     // Differential variables
-    RealVariable t("t");
+    TimeVariable t;
     RealVariable x("x");
     RealVariable y("y");
     RealVariable vx("vx");
@@ -69,7 +69,7 @@ decltype(auto) make_space_rendezvous_problem() {
 
     ContinuousTimeHybridAutomaton space_rendezvous("space_rendezvous");
 
-    HybridBoundedConstraintSet initial_set(spacecraft|approaching,{t==0,-925<=x<=-875,-425<=y<=-375,0<=vx<=5,0<=vy<=5});
+    HybridBoundedConstraintSet initial_set(spacecraft|approaching,{-925<=x<=-875,-425<=y<=-375,0<=vx<=5,0<=vy<=5});
 
     HybridConstraintSet safe_set;
     safe_set.adjoin(spacecraft|rendezvous,{y>=x*tan(Ariadne::pi/6u),-y>=x*tan(Ariadne::pi/6u),sqrt(sqr(vx)+sqr(vy))<=3.3_dec});
@@ -77,7 +77,6 @@ decltype(auto) make_space_rendezvous_problem() {
     // That disjunctive condition is checked directly on reach boxes below.
 
     auto rc_dyn = sqrt(sqr(r+x)+sqr(y));
-    auto t_dyn = 1;
     auto x_dyn = vx;
     auto y_dyn = vy;
     auto vx_dyn = sqr(n)*x+2*n*vy+mu/sqr(r)-mu/pow(r,3)*(r+x)+ux/mc;
@@ -86,16 +85,16 @@ decltype(auto) make_space_rendezvous_problem() {
     space_rendezvous.new_mode(spacecraft|approaching, List<RealAssignment>{let(rc)=rc_dyn,
                                                        let(ux)=K1[0][0]*x+K1[0][1]*y+K1[0][2]*vx+K1[0][3]*vy,
                                                        let(uy)=K1[1][0]*x+K1[1][1]*y+K1[1][2]*vx+K1[1][3]*vy},
-                                                      List<DottedRealAssignment>{dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
+                                                      List<DottedRealAssignment>{dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
     space_rendezvous.new_mode(spacecraft|rendezvous, List<RealAssignment>{let(rc)=rc_dyn,
                                                       let(ux)=K2[0][0]*x+K2[0][1]*y+K2[0][2]*vx+K2[0][3]*vy,
                                                       let(uy)=K2[1][0]*x+K2[1][1]*y+K2[1][2]*vx+K2[1][3]*vy},
-                                                     List<DottedRealAssignment>{dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
-    space_rendezvous.new_mode(spacecraft|aborting, List<RealAssignment>{let(rc)=rc_dyn, let(ux)=0, let(uy)=0}, List<DottedRealAssignment>{dot(t)=t_dyn, dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
+                                                     List<DottedRealAssignment>{dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
+    space_rendezvous.new_mode(spacecraft|aborting, List<RealAssignment>{let(rc)=rc_dyn, let(ux)=0, let(uy)=0}, List<DottedRealAssignment>{dot(x)=vx, dot(y)=vy, dot(vx)=vx_dyn, dot(vy)=vy_dyn});
 
-    space_rendezvous.new_transition(spacecraft|approaching,attempt,spacecraft|rendezvous, next({t,x,y,vx,vy})={t,x,y,vx,vy}, x>=-100, EventKind::URGENT);
-    space_rendezvous.new_transition(spacecraft|approaching,can_timeout,spacecraft|aborting, next({t,x,y,vx,vy})={t,x,y,vx,vy}, t>=120, EventKind::PERMISSIVE);
-    space_rendezvous.new_transition(spacecraft|rendezvous,can_timeout,spacecraft|aborting, next({t,x,y,vx,vy})={t,x,y,vx,vy}, t>=120, EventKind::PERMISSIVE);
+    space_rendezvous.new_transition(spacecraft|approaching,attempt,spacecraft|rendezvous, next({x,y,vx,vy})={x,y,vx,vy}, x>=-100, EventKind::URGENT);
+    space_rendezvous.new_transition(spacecraft|approaching,can_timeout,spacecraft|aborting, next({x,y,vx,vy})={x,y,vx,vy}, t>=120, EventKind::PERMISSIVE);
+    space_rendezvous.new_transition(spacecraft|rendezvous,can_timeout,spacecraft|aborting, next({x,y,vx,vy})={x,y,vx,vy}, t>=120, EventKind::PERMISSIVE);
 
     space_rendezvous.new_invariant(spacecraft|approaching, t<=150, must_timeout);
     space_rendezvous.new_invariant(spacecraft|rendezvous, t<=150, must_timeout);
@@ -201,7 +200,7 @@ void SPRE22()
     
     LOGGING_PRINTLN("Done in " << sw.elapsed_seconds() << " seconds.");
 
-    RealVariable t("t"), x("x"), y("y"), vx("vx"), vy("vy");
+    RealVariable x("x"), y("y");
 
     LOGGING_PRINTLN("Plotting...");
     Stopwatch<Milliseconds> plotting_sw;
