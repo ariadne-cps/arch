@@ -36,9 +36,23 @@ void ROBE25() {
     LOGGING_PRINTLN("Robertson chemical reaction system:");
 
     StepMaximumError max_err = 1e-10;
-    GradedTaylorSeriesIntegrator integrator(max_err);
-    double maximum_step_size = 0.004;
+    //GradedTaylorSeriesIntegrator integrator(max_err);
+    double maximum_step_size = 0.5;
     double maximum_spacial_error = 1e-7;
+
+    const ExponentialSeriesIntegrator integrator{
+        StepMaximumError(max_err),
+        SpacialOrder(6u),
+        TemporalOrder(8u),
+        4096u,
+        DEFAULT_MINIMUM_STEP_SIZE,
+        TemporalOrder(3u),
+        0u,
+        ExponentialResidualConstruction::GRADED,
+        ExponentialGradedCandidatePolicy::GRADED_ONLY,
+        5u,
+        true
+    };
 
     ListSet<LabelledEnclosure> reach1, reach2, reach3;
 
@@ -66,6 +80,7 @@ void ROBE25() {
 
         auto bb = orbit.final().bounding_box();
         auto width = bb[s].width().get_d();
+        LOGGING_PRINTLN_AT(1,"Steps taken = " << orbit.intermediate().size());
         LOGGING_PRINTLN_AT(1,"Reach size = " << orbit.reach().size());
         LOGGING_PRINTLN_AT(1,"Final x+y+z width = " << width);
 	
@@ -74,7 +89,7 @@ void ROBE25() {
 
         auto instance = benchmark.create_instance("1");
         if (width < 1e-5)
-            instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(orbit.reach().size()).add_loss(width);
+            instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(orbit.intermediate().size()).add_loss(width);
         instance.write();
     }
 
@@ -100,6 +115,7 @@ void ROBE25() {
 
         auto bb = orbit.final().bounding_box();
         auto width = bb[s].width().get_d();
+        LOGGING_PRINTLN_AT(1,"Steps taken = " << orbit.intermediate().size());
         LOGGING_PRINTLN_AT(1,"Reach size = " << orbit.reach().size());
         LOGGING_PRINTLN_AT(1,"Final x+y+z width = " << width);
 
@@ -108,7 +124,7 @@ void ROBE25() {
 
         auto instance = benchmark.create_instance("2");
         if (width < 1e-5)
-            instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(orbit.reach().size()).add_loss(width);
+            instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(orbit.intermediate().size()).add_loss(width);
         instance.write();
     }
 
@@ -134,6 +150,7 @@ void ROBE25() {
 
         auto bb = orbit.final().bounding_box();
         auto width = bb[s].width().get_d();
+        LOGGING_PRINTLN_AT(1,"Steps taken = " << orbit.intermediate().size());
         LOGGING_PRINTLN_AT(1,"Reach size = " << orbit.reach().size());
         LOGGING_PRINTLN_AT(1,"Final x+y+z width = " << width);
 
@@ -142,7 +159,7 @@ void ROBE25() {
 
         auto instance = benchmark.create_instance("3");
         if (width < 1e-5)
-            instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(orbit.reach().size()).add_loss(width);
+            instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(orbit.intermediate().size()).add_loss(width);
         instance.write();
     }
 
