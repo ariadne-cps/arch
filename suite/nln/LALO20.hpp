@@ -49,15 +49,15 @@ void LALO20() {
     Real x6_0(0.1_dec);
     Real x7_0(0.45_dec);
 
+    StepMaximumError max_err = 1e-7;
+    TaylorPicardIntegrator integrator(max_err);
+
     LOGGING_PRINTLN("Laub-Loomis benchmark (LALO20):");
 
     ListSet<LabelledEnclosure> reach1, reach2, reach3;
 
     {
         LOGGING_PRINTLN_AT(1,"Running for W=0.01...");
-
-        StepMaximumError max_err = 1e-7;
-        TaylorPicardIntegrator integrator(max_err);
 
         ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(0.09);
@@ -110,9 +110,6 @@ void LALO20() {
     {
         LOGGING_PRINTLN_AT(1,"Running for W=0.05...");
 
-        StepMaximumError max_err = 1e-7;
-        TaylorPicardIntegrator integrator(max_err);
-
         ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(1.0);
         evolver.configuration().set_maximum_step_size(0.2);
@@ -163,9 +160,6 @@ void LALO20() {
 
     {
         LOGGING_PRINTLN_AT(1,"Running for W=0.1...");
-
-        StepMaximumError max_err = 1e-7;
-        TaylorPicardIntegrator integrator(max_err);
 
         ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(1.0);
