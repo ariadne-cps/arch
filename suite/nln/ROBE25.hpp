@@ -35,7 +35,7 @@ void ROBE25() {
 
     LOGGING_PRINTLN("Robertson chemical reaction system:");
 
-    StepMaximumError max_err = 1e-10;
+    StepMaximumError max_err = 1e-12;
     //GradedTaylorSeriesIntegrator integrator(max_err);
     double maximum_step_size = 0.5;
     double maximum_spacial_error = 1e-7;
@@ -164,7 +164,7 @@ void ROBE25() {
     }
 
     LOGGING_PRINTLN("Plotting...");
-    LabelledFigure fig(Axes2d(0.0, TimeVariable(), ApproximateDouble(evolution_time), 0.9996, s, 1.0004));
+    LabelledFigure fig(Axes2d(0.0, TimeVariable(), ApproximateDouble(evolution_time), 0.999996, s, 1.000004));
     fig << line_style(false);
     fig << fill_colour(black);
     fig.draw(reach2);
