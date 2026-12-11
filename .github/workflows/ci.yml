@@ -6,7 +6,7 @@ env:
   SCCACHE_CONF: ${{ github.workspace }}/ss/ari/ss/bui/cmake/sccache.toml
 on:
   push:
-    branches: [main]
+    branches: [main, directional-slabs]
   pull_request:
 
 jobs:
