@@ -78,8 +78,7 @@ void ROBE25() {
         LOGGING_RUN_AT(1,auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
         reach1 = orbit.reach();
 
-        auto bb = orbit.final().bounding_box();
-        auto width = bb[s].width().get_d();
+        auto width = orbit.final().range_of(x+y+z).width().get_d();
         LOGGING_PRINTLN_AT(1,"Steps taken = " << orbit.intermediate().size());
         LOGGING_PRINTLN_AT(1,"Reach size = " << orbit.reach().size());
         LOGGING_PRINTLN_AT(1,"Final x+y+z width = " << width);
@@ -114,8 +113,7 @@ void ROBE25() {
         LOGGING_RUN_AT(1,auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
         reach2 = orbit.reach();
 
-        auto bb = orbit.final().bounding_box();
-        auto width = bb[s].width().get_d();
+        auto width = orbit.final().range_of(x+y+z).width().get_d();
         LOGGING_PRINTLN_AT(1,"Steps taken = " << orbit.intermediate().size());
         LOGGING_PRINTLN_AT(1,"Reach size = " << orbit.reach().size());
         LOGGING_PRINTLN_AT(1,"Final x+y+z width = " << width);
@@ -150,8 +148,7 @@ void ROBE25() {
         LOGGING_RUN_AT(1,auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
         reach3 = orbit.reach();
 
-        auto bb = orbit.final().bounding_box();
-        auto width = bb[s].width().get_d();
+        auto width = orbit.final().range_of(x+y+z).width().get_d();
         LOGGING_PRINTLN_AT(1,"Steps taken = " << orbit.intermediate().size());
         LOGGING_PRINTLN_AT(1,"Reach size = " << orbit.reach().size());
         LOGGING_PRINTLN_AT(1,"Final x+y+z width = " << width);
