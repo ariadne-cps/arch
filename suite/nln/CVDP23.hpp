@@ -40,7 +40,13 @@ void CVDP23()
     OrdinaryDifferentialAlgebraicEquation dynamics({dot(x1)=y1, dot(y1)=mu*(1-sqr(x1))*y1+b*(x2-x1)-x1, dot(x2)=y2, dot(y2)=mu*(1-sqr(x2))*y2-b*(x2-x1)-x2, dot(b)=0});
 
     StepMaximumError max_err = 1e-7;
-    PreconditionedGradedTaylorSeriesIntegrator integrator(max_err);
+    GradedTaylorSeriesIntegrator integrator(max_err);
+    // Preserve the fixed spatial and temporal orders of the former QR solver.
+    integrator.set_maximum_spacial_order(5);
+    integrator.set_minimum_spacial_order(5);
+    integrator.set_maximum_temporal_order(5);
+    integrator.set_minimum_temporal_order(5);
+    integrator.set_affine_preconditioning(AffinePreconditioningStrategy::QR, integrator.step_maximum_error());
 
     ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
     evolver.configuration().set_maximum_enclosure_radius(0.08);
