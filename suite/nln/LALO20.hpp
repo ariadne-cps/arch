@@ -49,27 +49,26 @@ void LALO20() {
     Real x6_0(0.1_dec);
     Real x7_0(0.45_dec);
 
-StepMaximumError max_err = 1e-7;
+    StepMaximumError max_err = 1e-7;
 
-GradedThresholdSweeper<FloatDP> sweeper(
-    dp, 6u, FloatDP(ExactDouble(1.25e-8), dp));
+    GradedThresholdSweeper<FloatDP> sweeper(dp, 6u, FloatDP(ExactDouble(1.25e-8), dp));
 
-TaylorPicardIntegrator integrator(
-    max_err, sweeper,
-    DEFAULT_LIPSCHITZ_TOLERANCE,
-    MinimumTemporalOrder(0u),
-    MaximumTemporalOrder(12u));
+    TaylorPicardIntegrator integrator(
+        max_err, sweeper,
+        DEFAULT_LIPSCHITZ_TOLERANCE,
+        MinimumTemporalOrder(0u),
+        MaximumTemporalOrder(12u));
 
-integrator.set_remainder_policy(SymbolicRemainderPolicy(64u));
+    integrator.set_remainder_policy(SymbolicRemainderPolicy(64u));
 
-ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
-evolver.configuration().set_maximum_enclosure_radius(1.0);
-evolver.configuration().set_maximum_step_size(0.2);
-evolver.configuration().set_enable_reconditioning(false);
+    ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
+    evolver.configuration().set_maximum_enclosure_radius(1.0);
+    evolver.configuration().set_maximum_step_size(0.2);
+    evolver.configuration().set_enable_reconditioning(false);
 
-CoordinatedAccuracyConfiguration accuracy{};
-accuracy.duration = CoordinatedDurationConfiguration{StepSizeType(0.2), 4u};
-evolver.configuration().set_coordinated_accuracy(accuracy);
+    CoordinatedAccuracyConfiguration accuracy{};
+    accuracy.duration = CoordinatedDurationConfiguration{StepSizeType(0.2), 4u};
+    evolver.configuration().set_coordinated_accuracy(accuracy);
 
     LOGGING_PRINTLN("Laub-Loomis benchmark (LALO20):");
 
