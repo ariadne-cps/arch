@@ -35,13 +35,10 @@ void ROBE25() {
 
     LOGGING_PRINTLN("Robertson chemical reaction system:");
 
-    StepMaximumError max_err = 1e-12;
-    //GradedTaylorSeriesIntegrator integrator(max_err);
-    double maximum_step_size = 0.5;
-    double maximum_spacial_error = 1e-7;
+    StepMaximumError max_err = 1e-10;
 
-    const ExponentialSeriesIntegrator integrator{
-        StepMaximumError(max_err),
+    ExponentialSeriesIntegrator integrator{
+        max_err,
         SpacialOrder(6u),
         TemporalOrder(8u),
         4096u,
@@ -53,6 +50,8 @@ void ROBE25() {
         5u,
         true
     };
+
+    integrator.set_dynamic_directional_continuation(true);
 
     ListSet<LabelledEnclosure> reach1, reach2, reach3;
 
@@ -70,11 +69,12 @@ void ROBE25() {
 
         Stopwatch<Milliseconds> sw;
 
-        LOGGING_PRINTLN_AT(1,"Computing orbit... ");
         ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(1.0);
-        evolver.configuration().set_maximum_step_size(maximum_step_size);
-        evolver.configuration().set_maximum_spacial_error(maximum_spacial_error);
+        evolver.configuration().set_maximum_step_size(0.5);
+        evolver.configuration().set_maximum_spacial_error(1e-7);
+        evolver.configuration().set_enable_reconditioning(false);
+        LOGGING_PRINTLN_AT(1,"Computing orbit... ");
         LOGGING_RUN_AT(1,auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
         reach1 = orbit.reach();
 
@@ -105,11 +105,12 @@ void ROBE25() {
 
         Stopwatch<Milliseconds> sw;
 
-        LOGGING_PRINTLN_AT(1,"Computing orbit... ");
         ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(1.0);
-        evolver.configuration().set_maximum_step_size(maximum_step_size);
-        evolver.configuration().set_maximum_spacial_error(maximum_spacial_error);
+        evolver.configuration().set_maximum_step_size(0.5);
+        evolver.configuration().set_maximum_spacial_error(1e-7);
+        evolver.configuration().set_enable_reconditioning(false);
+        LOGGING_PRINTLN_AT(1,"Computing orbit... ");
         LOGGING_RUN_AT(1,auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
         reach2 = orbit.reach();
 
@@ -140,11 +141,12 @@ void ROBE25() {
 
         Stopwatch<Milliseconds> sw;
 
-        LOGGING_PRINTLN_AT(1,"Computing orbit... ");
         ContinuousTimeEvolver<ValidatedTag> evolver(dynamics, integrator);
         evolver.configuration().set_maximum_enclosure_radius(1.0);
-        evolver.configuration().set_maximum_step_size(maximum_step_size);
-        evolver.configuration().set_maximum_spacial_error(maximum_spacial_error);
+        evolver.configuration().set_maximum_step_size(0.5);
+        evolver.configuration().set_maximum_spacial_error(1e-7);
+        evolver.configuration().set_enable_reconditioning(false);
+        LOGGING_PRINTLN_AT(1,"Computing orbit... ");
         LOGGING_RUN_AT(1,auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
         reach3 = orbit.reach();
 
