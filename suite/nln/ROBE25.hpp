@@ -163,7 +163,7 @@ void ROBE25() {
     }
 
     LOGGING_PRINTLN("Plotting...");
-    LabelledFigure fig(Axes2d(0.0, TimeVariable(), ApproximateDouble(evolution_time), 0.999996, s, 1.000004));
+    LabelledFigure fig(Axes2d(0.0, TimeVariable(), ApproximateDouble(evolution_time), 1-1e-10, s, 1+1e-10));
     fig << line_style(false);
     fig << fill_colour(black);
     fig.draw(reach2);
