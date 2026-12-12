@@ -108,34 +108,40 @@ Nat check_space_rendezvous_properties(const HybridOrbit& orbit, const HybridCons
     LOGGING_SCOPE_CREATE;
 
     StringVariable spacecraft("spacecraft");
-    StringConstant approaching("approaching");
     StringConstant rendezvous("rendezvous");
     StringConstant aborting("aborting");
 
     RealVariable x("x"), y("y");
     const ExactIntervalType abort_keepout(-1, 1);
+
     Nat num_possible_violations = 0;
+
     for (const auto& reach : orbit.reach()) {
-        auto reach_box = HybridExactBox(reach.location(),reach.state_space(),cast_exact_box(reach.bounding_box().euclidean_set()));
-        if (reach.location() == DiscreteLocation(spacecraft|rendezvous) and not(definitely(safe_set.covers(reach_box)))) {
-            LOGGING_PRINTLN("Possible safety violation in location " << reach.location() << " with bounding box " << reach_box);
-            ++num_possible_violations;
-        }
-        if (reach.location() == DiscreteLocation(spacecraft|aborting)) {
-            // Abort is unsafe only if both position coordinates can lie in the
-            // keep-out region. Interval separation avoids the costly general
-            // constraint solver for each of the (potentially many) reach boxes.
-            const auto& bounds = reach_box.euclidean_set();
-            const auto& space = reach_box.space();
-            const Bool outside_keepout =
-                definitely(disjoint(bounds[space.index(x)], abort_keepout)) or
-                definitely(disjoint(bounds[space.index(y)], abort_keepout));
-            if (not outside_keepout) {
-                LOGGING_PRINTLN("Possible safety violation in location " << reach.location() << " with bounding box " << reach_box);
-                ++num_possible_violations;
+        const auto location = reach.location();
+        Bool safe = true;
+
+        if (location == DiscreteLocation(spacecraft|rendezvous)) {
+            for (const auto& predicate : safe_set.continuous_set(location).constraints()) {
+                const RealExpression expression = indicator(predicate, Sign::NEGATIVE);
+
+                if (not definitely(reach.range_of(expression).upper_bound() <= 0)) {
+                    safe = false;
+                    break;
+                }
             }
         }
+        else if (location == DiscreteLocation(spacecraft|aborting)) {
+            safe = definitely(disjoint(reach.range_of(RealExpression(x)), abort_keepout))
+                   or
+                   definitely(disjoint(reach.range_of(RealExpression(y)), abort_keepout));
+        }
+
+        if (not safe) {
+            LOGGING_PRINTLN("Possible safety violation in location " << location << " with bounding box " << reach.bounding_box());
+            ++num_possible_violations;
+        }
     }
+
     return num_possible_violations;
 }
 
@@ -158,8 +164,11 @@ void SPRE22()
     BoundedConstraintSet initial_constraint_set = initial_set.euclidean_set(initial_location,initial_space);
 
     StepMaximumError max_err=8e-5;
-    //TaylorSeriesIntegrator integrator(max_err,Order(3u));
     GradedTaylorSeriesIntegrator integrator(max_err);
+    integrator.set_dynamic_directional_continuation(false);
+    integrator.set_remainder_policy(SymbolicRemainderPolicy(32u));
+
+    integrator.set_affine_preconditioning(AffinePreconditioningStrategy::QR,ExactDouble(8e-5));
 
     HybridContinuousTimeEvolver<ValidatedTag> evolver(system);
     evolver.set_integrator(integrator);
