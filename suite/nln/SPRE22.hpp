@@ -22,12 +22,19 @@
  *  along with Ariadne.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <cfenv>
+#include <exception>
+#include <vector>
+
 #include "ariadne.hpp"
 #include "utility/stopwatch.hpp"
 #include "arch.hpp"
 #include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "evolution/hybrid_constraint_set.hpp"
 #include "evolution/hybrid_graphics.hpp"
+#include "threading/floating_point_environment.hpp"
+#include "threading/thread_manager.hpp"
+#include "threading/workload.hpp"
 
 namespace Ariadne {
 
@@ -114,30 +121,58 @@ Nat check_space_rendezvous_properties(const HybridOrbit& orbit, const HybridCons
     RealVariable x("x"), y("y");
     const ExactIntervalType abort_keepout(-1, 1);
 
-    Nat num_possible_violations = 0;
+    const DiscreteLocation rendezvous_location(spacecraft|rendezvous);
+    const DiscreteLocation aborting_location(spacecraft|aborting);
+    const auto& reaches = orbit.reach();
+    const SizeType count = reaches.size();
+    const int rounding_mode = std::fegetround();
 
-    for (const auto& reach : orbit.reach()) {
-        const auto location = reach.location();
-        Bool safe = true;
+    std::vector<unsigned char> violations(count, 0u);
+    std::vector<std::exception_ptr> errors(count);
 
-        if (location == DiscreteLocation(spacecraft|rendezvous)) {
-            for (const auto& predicate : safe_set.continuous_set(location).constraints()) {
-                const RealExpression expression = indicator(predicate, Sign::NEGATIVE);
+    StaticWorkload<SizeType> workload([&](const SizeType& i) {
+        try {
+            ScopedRoundingMode rounding(rounding_mode);
+            const auto& reach = reaches[i];
+            const auto location = reach.location();
+            Bool safe = true;
 
-                if (not definitely(reach.range_of(expression).upper_bound() <= 0)) {
-                    safe = false;
-                    break;
+            if (location == rendezvous_location) {
+                for (const auto& predicate : safe_set.continuous_set(location).constraints()) {
+                    const RealExpression expression = indicator(predicate, Sign::NEGATIVE);
+
+                    if (not definitely(reach.range_of(expression).upper_bound() <= 0)) {
+                        safe = false;
+                        break;
+                    }
                 }
             }
-        }
-        else if (location == DiscreteLocation(spacecraft|aborting)) {
-            safe = definitely(disjoint(reach.range_of(RealExpression(x)), abort_keepout))
-                   or
-                   definitely(disjoint(reach.range_of(RealExpression(y)), abort_keepout));
-        }
+            else if (location == aborting_location) {
+                safe = definitely(disjoint(reach.range_of(RealExpression(x)), abort_keepout))
+                       or
+                       definitely(disjoint(reach.range_of(RealExpression(y)), abort_keepout));
+            }
 
-        if (not safe) {
-            LOGGING_PRINTLN("Possible safety violation in location " << location << " with bounding box " << reach.bounding_box());
+            violations[i] = safe ? 0u : 1u;
+        } catch (...) {
+            errors[i] = std::current_exception();
+        }
+    });
+
+    for (SizeType i = 0u; i < count; ++i)
+        workload.append(i);
+
+    workload.process();
+
+    // Report violations in the original orbit order, outside worker threads.
+    Nat num_possible_violations = 0u;
+    for (SizeType i = 0u; i < count; ++i) {
+        if (errors[i])
+            std::rethrow_exception(errors[i]);
+
+        if (violations[i]) {
+            const auto& reach = reaches[i];
+            LOGGING_PRINTLN("Possible safety violation in location " << reach.location() << " with bounding box " << reach.bounding_box());
             ++num_possible_violations;
         }
     }
@@ -194,7 +229,9 @@ void SPRE22()
     auto orbit=evolver.orbit(initial_set,evolution_time,Semantics::UPPER);
 
     LOGGING_PRINTLN("Checking properties...");
-    const Nat num_possible_violations = check_space_rendezvous_properties(orbit, safe_set);
+
+    Nat num_possible_violations = check_space_rendezvous_properties(orbit, safe_set);
+
     if (num_possible_violations>0) {
         LOGGING_PRINTLN("Number of possible safety violations: " << num_possible_violations);
         instance.set_verified(0);
