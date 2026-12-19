@@ -43,8 +43,12 @@ safety bounds as bounded STL globally formulas. CVDP23 uses
 verification query: Reasoning's `A` consumes the native history of the
 existing UPPER orbit, and STL owns the temporal monitor. Only a definitely
 true result sets the ARCH verified flag. Indeterminate evidence is not a
-counterexample. The cover limit is set to the maximum representable size
-and witness search is disabled for these UPPER-only checks; continuous
-monitor options use the STL defaults. No additional evolution is performed.
-The original initial sets, numerical configurations, time horizons, plots,
+counterexample. The default STL work budgets impose no practical limits; these UPPER-only
+runs provide no witness candidates. No additional evolution is performed.
+The original initial sets, remaining numerical configurations, time horizons, plots,
 CSV fields and LALO20 final-width accuracy metrics are retained.
+
+The obsolete evolution-time subdivision switches in CVDP23 and SPRE22
+have been removed. Initial admission subdivision is a separate mechanism
+and is left at its default depth of zero; it is not a replacement for the
+removed runtime switch. SPRE22 retains its existing backend and recombination policy.

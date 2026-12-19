@@ -22,8 +22,6 @@
  *  along with Ariadne.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <limits>
-
 #include "arch.hpp"
 
 using namespace Ariadne;
@@ -54,7 +52,6 @@ void CVDP23()
     evolver.configuration().set_maximum_enclosure_radius(0.08);
     evolver.configuration().set_maximum_step_size(0.02);
     evolver.configuration().set_maximum_spacial_error(2e-6);
-    evolver.configuration().set_enable_subdivisions(false);
 
 
     RealVariablesBox initial_set({1.25_dec<=x1<=1.55_dec,2.35_dec<=y1<=2.45_dec,1.25_dec<=x2<=1.55_dec,2.35_dec<=y2<=2.45_dec,1<=b<=3});
@@ -72,9 +69,7 @@ void CVDP23()
     const STLFormula specification = G(predicate(RealExpression(y1) < 2.75_dec) &&
                                        predicate(RealExpression(y2) < 2.75_dec), {0, horizon});
     const auto run = orbit.history().get<ContinuousTimeEvolver<ValidatedTag>::EvolutionRun>();
-    // Check every outer path of the original evolution, without a witness search.
-    const STLSignalFamilyMonitorOptions options{std::numeric_limits<SizeType>::max(), 0u, 0u};
-    const auto verified = run ? A(specification, *run, horizon, Rational(0), options)
+    const auto verified = run ? A(specification, *run, horizon, Rational(0))
                               : ValidatedKleenean(LogicalValue::INDETERMINATE);
     sw.click();
     if (!definitely(verified)) LOGGING_PRINTLN_AT(1,"STL specification not proved: " << verified);

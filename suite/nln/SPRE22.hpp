@@ -210,7 +210,6 @@ void SPRE22()
     evolver.configuration().set_maximum_enclosure_radius(12.0);
     evolver.configuration().set_maximum_step_size(1.0);
     evolver.configuration().set_maximum_spacial_error(1e-2);
-    evolver.configuration().set_enable_subdivisions(true);
     
     const Scalings recombination_scales(
         1.0_x, {{RealVariable("x"), 12.0_x}, {RealVariable("y"), 12.0_x}});
