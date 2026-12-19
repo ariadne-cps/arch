@@ -22,6 +22,8 @@
  *  along with Ariadne.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <limits>
+
 #include "arch.hpp"
 
 using namespace Ariadne;
@@ -57,7 +59,8 @@ void CVDP23()
 
     RealVariablesBox initial_set({1.25_dec<=x1<=1.55_dec,2.35_dec<=y1<=2.45_dec,1.25_dec<=x2<=1.55_dec,2.35_dec<=y2<=2.45_dec,1<=b<=3});
 
-    Real evolution_time(7.0_x);
+    const Rational horizon(7);
+    Real evolution_time(horizon);
 
     Stopwatch<Milliseconds> sw;
 
@@ -66,24 +69,19 @@ void CVDP23()
 
     LOGGING_PRINTLN_AT(1,"Checking properties...");
 
-    SizeType ce=0;
-    for (auto set : orbit.reach()) {
-        auto bbox = set.bounding_box();
-        if (possibly(bbox[y1] >= 2.75_dec)) {
-            LOGGING_PRINTLN_AT(2,"set with y1=" << bbox[y1] << " is outside the specification.");
-            ++ce;
-        }
-        if (possibly(bbox[y2] >= 2.75_dec)) {
-            LOGGING_PRINTLN_AT(2,"set with y2=" << bbox[y2] << " is outside the specification.");
-            ++ce;
-        }
-    }
+    const STLFormula specification = G(predicate(RealExpression(y1) < 2.75_dec) &&
+                                       predicate(RealExpression(y2) < 2.75_dec), {0, horizon});
+    const auto run = orbit.history().get<ContinuousTimeEvolver<ValidatedTag>::EvolutionRun>();
+    // Check every outer path of the original evolution, without a witness search.
+    const STLSignalFamilyMonitorOptions options{std::numeric_limits<SizeType>::max(), 0u, 0u};
+    const auto verified = run ? A(specification, *run, horizon, Rational(0), options)
+                              : ValidatedKleenean(LogicalValue::INDETERMINATE);
     sw.click();
-    if (ce>0) LOGGING_PRINTLN_AT(1,"Number of failures in satisfying the specification: " << ce);
+    if (!definitely(verified)) LOGGING_PRINTLN_AT(1,"STL specification not proved: " << verified);
     LOGGING_PRINTLN("Done in " << sw.elapsed_seconds() << " seconds.");
 
     auto instance = benchmark.create_instance();
-    if (ce==0) instance.set_verified(1).set_execution_time(sw.elapsed_seconds());
+    if (definitely(verified)) instance.set_verified(1).set_execution_time(sw.elapsed_seconds());
     instance.write();
 
     fig << fill_colour(orange);

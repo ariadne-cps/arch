@@ -22,6 +22,8 @@
  *  along with Ariadne.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <limits>
+
 #include "arch.hpp"
 
 using namespace Ariadne;
@@ -88,7 +90,8 @@ void LALO20() {
                                       x7_0 - eps <= x7 <= x7_0 + eps
                                      });
 
-        Real evolution_time(20);
+        const Rational horizon(20);
+        Real evolution_time(horizon);
 
         Stopwatch<Milliseconds> sw;
 
@@ -96,24 +99,22 @@ void LALO20() {
         LOGGING_RUN_AT(2, auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
 
         LOGGING_PRINTLN_AT(2,"Checking properties...");
-        Nat ce = 0;
-        for (auto set : orbit.reach()) {
-            auto bb = set.bounding_box();
-            if (possibly(bb[x4] >= 4.5_dec)) {
-                LOGGING_PRINTLN_AT(3,"Set with value " << bb[x4] << " does not respect the specification.");
-                ++ce;
-            }
-        }
+        const STLFormula specification = G(predicate(RealExpression(x4) < 4.5_dec), {0, horizon});
+        const auto run = orbit.history().get<ContinuousTimeEvolver<ValidatedTag>::EvolutionRun>();
+        // Check every outer path of the original evolution, without a witness search.
+        const STLSignalFamilyMonitorOptions options{std::numeric_limits<SizeType>::max(), 0u, 0u};
+        const auto verified = run ? A(specification, *run, horizon, Rational(0), options)
+                                  : ValidatedKleenean(LogicalValue::INDETERMINATE);
 
         auto x4_width = orbit.final().bounding_box()[x4].width();
 
         sw.click();
-        if (ce>0) LOGGING_PRINTLN_AT(2,"Number of counterexamples: " << ce);
+        if (!definitely(verified)) LOGGING_PRINTLN_AT(2,"STL specification not proved: " << verified);
         LOGGING_PRINTLN_AT(2,"Width of final x4: " << x4_width);
         LOGGING_PRINTLN_AT(2,"Done in " << sw.elapsed_seconds() << " seconds.");
 
         auto instance = benchmark.create_instance("W001");
-        if (ce==0)
+        if (definitely(verified))
             instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(x4_width.get_d());
         instance.write();
 
@@ -134,7 +135,8 @@ void LALO20() {
                                       x7_0 - eps <= x7 <= x7_0 + eps
                                      });
 
-        Real evolution_time(20);
+        const Rational horizon(20);
+        Real evolution_time(horizon);
 
         Stopwatch<Milliseconds> sw;
 
@@ -142,24 +144,22 @@ void LALO20() {
         LOGGING_RUN_AT(2, auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
 
         LOGGING_PRINTLN_AT(2,"Checking properties...");
-        Nat ce = 0;
-        for (auto set : orbit.reach()) {
-            auto bb = set.bounding_box();
-            if (possibly(bb[x4] >= 4.5_dec)) {
-                LOGGING_PRINTLN_AT(3,"set with value " << bb[x4] << " does not respect the specification.");
-                ++ce;
-            }
-        }
+        const STLFormula specification = G(predicate(RealExpression(x4) < 4.5_dec), {0, horizon});
+        const auto run = orbit.history().get<ContinuousTimeEvolver<ValidatedTag>::EvolutionRun>();
+        // Check every outer path of the original evolution, without a witness search.
+        const STLSignalFamilyMonitorOptions options{std::numeric_limits<SizeType>::max(), 0u, 0u};
+        const auto verified = run ? A(specification, *run, horizon, Rational(0), options)
+                                  : ValidatedKleenean(LogicalValue::INDETERMINATE);
 
         auto x4_width = orbit.final().bounding_box()[x4].width();
 
         sw.click();
-        if (ce>0) LOGGING_PRINTLN_AT(2,"Number of counterexamples: " << ce);
+        if (!definitely(verified)) LOGGING_PRINTLN_AT(2,"STL specification not proved: " << verified);
         LOGGING_PRINTLN_AT(2,"Width of final x4: " << x4_width);
         LOGGING_PRINTLN_AT(2,"Done in " << sw.elapsed_seconds() << " seconds.");
 
         auto instance = benchmark.create_instance("W005");
-        if (ce==0)
+        if (definitely(verified))
             instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(x4_width.get_d());
         instance.write();
 
@@ -180,7 +180,8 @@ void LALO20() {
                                       x7_0 - eps <= x7 <= x7_0 + eps
                                      });
 
-        Real evolution_time(20);
+        const Rational horizon(20);
+        Real evolution_time(horizon);
 
         Stopwatch<Milliseconds> sw;
 
@@ -188,25 +189,23 @@ void LALO20() {
         LOGGING_RUN_AT(2, auto orbit = evolver.orbit(initial_set, evolution_time, Semantics::UPPER));
 
         LOGGING_PRINTLN_AT(2,"Checking properties...");
-        Nat ce = 0;
-        for (auto set : orbit.reach()) {
-            auto bb = set.bounding_box();
-            if (possibly(bb[x4] >= 5)) {
-                LOGGING_PRINTLN_AT(3,"set with value " << bb[x4] << " does not respect the specification.");
-                ++ce;
-            }
-        }
+        const STLFormula specification = G(predicate(RealExpression(x4) < 5), {0, horizon});
+        const auto run = orbit.history().get<ContinuousTimeEvolver<ValidatedTag>::EvolutionRun>();
+        // Check every outer path of the original evolution, without a witness search.
+        const STLSignalFamilyMonitorOptions options{std::numeric_limits<SizeType>::max(), 0u, 0u};
+        const auto verified = run ? A(specification, *run, horizon, Rational(0), options)
+                                  : ValidatedKleenean(LogicalValue::INDETERMINATE);
 
         auto final_bounds = orbit.final().bounding_box();
         auto x4_width = final_bounds[x4].width();
 
         sw.click();
-        if (ce>0) LOGGING_PRINTLN_AT(2,"Number of counterexamples: " << ce);
+        if (!definitely(verified)) LOGGING_PRINTLN_AT(2,"STL specification not proved: " << verified);
         LOGGING_PRINTLN_AT(2,"Width of final x4: " << x4_width);
         LOGGING_PRINTLN_AT(2,"Done in " << sw.elapsed_seconds() << " seconds.");
 
         auto instance = benchmark.create_instance("W01");
-        if (ce==0)
+        if (definitely(verified))
             instance.set_verified(1).set_execution_time(sw.elapsed_seconds()).add_loss(x4_width.get_d());
         instance.write();
 

@@ -32,3 +32,19 @@ an obsolete local directory; review local changes before removing it.
 
 GitHub Actions checks compilation on Ubuntu, macOS, and Windows, using
 `sccache` when available. The benchmarks are **not executed** in CI.
+
+## STL safety specifications
+
+CVDP23 and all three LALO20 instances now express their original strict
+safety bounds as bounded STL globally formulas. CVDP23 uses
+`G_[0,7](y1 < 2.75 && y2 < 2.75)`; LALO20 uses
+`G_[0,20](x4 < 4.5)` for W001 and W005, and
+`G_[0,20](x4 < 5)` for W01. The formula is distinct from the universal
+verification query: Reasoning's `A` consumes the native history of the
+existing UPPER orbit, and STL owns the temporal monitor. Only a definitely
+true result sets the ARCH verified flag. Indeterminate evidence is not a
+counterexample. The cover limit is set to the maximum representable size
+and witness search is disabled for these UPPER-only checks; continuous
+monitor options use the STL defaults. No additional evolution is performed.
+The original initial sets, numerical configurations, time horizons, plots,
+CSV fields and LALO20 final-width accuracy metrics are retained.
