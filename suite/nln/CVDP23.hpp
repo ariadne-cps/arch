@@ -68,7 +68,7 @@ void CVDP23()
 
     const STLFormula specification = G(predicate(RealExpression(y1) < 2.75_dec) &&
                                        predicate(RealExpression(y2) < 2.75_dec), {0, horizon});
-    const auto verified = A(specification, orbit);
+    LOGGING_RUN_AT(1, const auto verified = A(specification, orbit));
     sw.click();
     if (!definitely(verified)) LOGGING_PRINTLN_AT(1,"STL specification not proved: " << verified);
     LOGGING_PRINTLN("Done in " << sw.elapsed_seconds() << " seconds.");
