@@ -98,9 +98,7 @@ void LALO20() {
 
         LOGGING_PRINTLN_AT(2,"Checking properties...");
         const STLFormula specification = G(predicate(RealExpression(x4) < 4.5_dec), {0, horizon});
-        const auto run = orbit.history().get<ContinuousTimeEvolver<ValidatedTag>::EvolutionRun>();
-        const auto verified = run ? A(specification, *run, horizon, Rational(0))
-                                  : ValidatedKleenean(LogicalValue::INDETERMINATE);
+        const auto verified = A(specification, orbit);
 
         auto x4_width = orbit.final().bounding_box()[x4].width();
 
@@ -141,9 +139,7 @@ void LALO20() {
 
         LOGGING_PRINTLN_AT(2,"Checking properties...");
         const STLFormula specification = G(predicate(RealExpression(x4) < 4.5_dec), {0, horizon});
-        const auto run = orbit.history().get<ContinuousTimeEvolver<ValidatedTag>::EvolutionRun>();
-        const auto verified = run ? A(specification, *run, horizon, Rational(0))
-                                  : ValidatedKleenean(LogicalValue::INDETERMINATE);
+        const auto verified = A(specification, orbit);
 
         auto x4_width = orbit.final().bounding_box()[x4].width();
 
@@ -184,9 +180,7 @@ void LALO20() {
 
         LOGGING_PRINTLN_AT(2,"Checking properties...");
         const STLFormula specification = G(predicate(RealExpression(x4) < 5), {0, horizon});
-        const auto run = orbit.history().get<ContinuousTimeEvolver<ValidatedTag>::EvolutionRun>();
-        const auto verified = run ? A(specification, *run, horizon, Rational(0))
-                                  : ValidatedKleenean(LogicalValue::INDETERMINATE);
+        const auto verified = A(specification, orbit);
 
         auto final_bounds = orbit.final().bounding_box();
         auto x4_width = final_bounds[x4].width();
